@@ -32,13 +32,13 @@ def V(B,W,K,sd):
 def C(sq,kg,oc,th,tk,st,sd,mo):
  f=0
  for d in range(4):
-  if not kg and ((sd==0 and d>1) or (sd==1 and d<2)):continue
+  if not kg and d//2!=sd:continue
   l=J[sq][d]
   if l<0 or oc>>l&1:continue
   mid=Y[sq][d]
   if not th>>mid&1:continue
   f=1;nk=tk|1<<mid
-  if not kg and (l>=28 if sd==0 else l<4):mo.append((st,l,nk,1))
+  if not kg and l>>2==7-7*sd:mo.append((st,l,nk,1))
   else:C(l,kg,oc&~(1<<mid),th&~(1<<mid),nk,st,sd,mo)
  if not f and tk:mo.append((st,sq,tk,0))
 def G(B,W,K,sd):
@@ -50,9 +50,9 @@ def G(B,W,K,sd):
  while z:
   x=z&-z;q=x.bit_length()-1;z^=x;kg=K>>q&1
   for d in range(4):
-   if not kg and ((sd==0 and d>1) or (sd==1 and d<2)):continue
+   if not kg and d//2!=sd:continue
    to=Y[q][d]
-   if to>=0 and not o>>to&1:mo.append((q,to,0,1 if not kg and (to>=28 if sd==0 else to<4) else 0))
+   if to>=0 and not o>>to&1:mo.append((q,to,0,1 if not kg and to>>2==7-7*sd else 0))
  return mo
 def M(B,W,K,sd,mv,q):
  f,t,tk,cr=mv;kg=K>>f&1
@@ -82,8 +82,10 @@ def S(B,W,K,sd,q,d,a,b,pl):
  mv.sort(key=lambda m:(-m[2].bit_count(),-m[3]))
  if e and e[3] in mv:mv.insert(0,mv.pop(mv.index(e[3])))
  best=-100001;bm=mv[0];a0=a
- for m in mv:
-  B2,W2,K2,s2,q2=M(B,W,K,sd,m,q);s=-S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
+ for i,m in enumerate(mv):
+  B2,W2,K2,s2,q2=M(B,W,K,sd,m,q)
+  s=-S(B2,W2,K2,s2,q2,d-1,-a-1,-a,pl+1)if i else -S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
+  if i and a<s<b:s=-S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
   if s>best:best=s;bm=m
   if s>a:a=s
   if a>=b:break
@@ -102,12 +104,12 @@ def R(pos,legal):
   for i in range(len(ph)-1):
    for d in range(4):
     if J[ph[i]][d]==ph[i+1]:tk|=1<<Y[ph[i]][d]
-  g=ph[0];t=ph[-1];cr=1 if not K>>g&1 and (t>=28 if sd==0 else t<4) else 0
+  g=ph[0];t=ph[-1];cr=1 if not K>>g&1 and t>>2==7-7*sd else 0
   rm.append((g,t,tk,cr,st))
  if len(rm)==1:return rm[0][4]
- n=(B|W).bit_count();lim=4500 if n>=20 else 7000 if n>=14 else 10000 if n>=8 else 12000
+ n=(B|W).bit_count();lim=9000 if n>=20 else 14000 if n>=14 else 20000 if n>=8 else 24000
  global N,L,T;N=0;L=lim;T={}
- for depth in range(1,8):
+ for depth in range(1,9):
   try:
    res=[];a=-100001
    for m in rm:
