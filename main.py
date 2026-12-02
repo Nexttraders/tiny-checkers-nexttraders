@@ -83,9 +83,9 @@ def S(B,W,K,sd,q,d,a,b,pl):
  if e and e[3] in mv:mv.insert(0,mv.pop(mv.index(e[3])))
  best=-100001;bm=mv[0];a0=a
  for i,m in enumerate(mv):
-  B2,W2,K2,s2,q2=M(B,W,K,sd,m,q)
-  s=-S(B2,W2,K2,s2,q2,d-1,-a-1,-a,pl+1)if i else -S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
-  if i and a<s<b:s=-S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
+  B2,W2,K2,s2,q2=M(B,W,K,sd,m,q);r=d-1-(i>2 and d>2 and not m[2])
+  s=-S(B2,W2,K2,s2,q2,r,-a-1,-a,pl+1)if i else -S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)
+  if i and s>a:s=-S(B2,W2,K2,s2,q2,d-1,-b,-a,pl+1)if s<b else s
   if s>best:best=s;bm=m
   if s>a:a=s
   if a>=b:break
@@ -109,7 +109,7 @@ def R(pos,legal):
  if len(rm)==1:return rm[0][4]
  n=(B|W).bit_count();lim=9000 if n>=20 else 14000 if n>=14 else 20000 if n>=8 else 24000
  global N,L,T;N=0;L=lim;T={}
- for depth in range(1,9):
+ for depth in range(1,10):
   try:
    res=[];a=-100001
    for m in rm:
