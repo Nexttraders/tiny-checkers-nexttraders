@@ -107,7 +107,7 @@ def R(pos,legal):
   g=ph[0];t=ph[-1];cr=1 if not K>>g&1 and t>>2==7-7*sd else 0
   rm.append((g,t,tk,cr,st))
  if len(rm)==1:return rm[0][4]
- n=(B|W).bit_count();lim=9000 if n>=20 else 14000 if n>=14 else 20000 if n>=8 else 24000
+ n=(B|W).bit_count();lim=11250 if n>=20 else 17500 if n>=14 else 25000 if n>=8 else 30000
  global N,L,T;N=0;L=lim;T={}
  for depth in range(1,10):
   try:
